@@ -75,7 +75,7 @@ sim  ─▶ (없음)
 
 | 배포처 | URL | 창 |
 |---|---|---|
-| 정식판 (GitHub Pages) | `https://align-seongjun.github.io/game-ant/` | 최상위 창 — 모든 기능 |
+| 정식판 (GitHub Pages) | `https://github.seongjun.me/game-ant/` (계정 사용자 사이트의 커스텀 도메인. `align-seongjun.github.io/game-ant/`는 여기로 301) | 최상위 창 — 모든 기능 |
 | 데모 (itch.io) | `https://align-seongjun.itch.io/game-ant` | itch.io 페이지 안 iframe — [축소 모드](#iframe-축소-모드) |
 
 ### 파이프라인
