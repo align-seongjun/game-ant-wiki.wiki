@@ -25,12 +25,33 @@
 
 | 모듈 | 역할 | DOM·브라우저 API |
 |---|---|---|
-| `sim/` | 전투·웨이브·던전 생성·드랍 롤·난수. 상태를 받아 다음 상태를 만든다 | 쓰지 않는다 — Node에서 테스트 가능해야 한다 |
+| `sim/` | 전투·웨이브·던전 생성·드랍 롤·난수. `GameState`를 제자리에서 갱신한다(복사하지 않는다) | 쓰지 않는다 — Node에서 테스트 가능해야 한다 |
 | `scan/` | 폴더 → `FolderMeta`(집계값) 변환, Tier·시그니처 계산 | 폴더 API는 `scan.ts`에만 |
 | `render/` | `GameState`를 읽어 캔버스에 그린다. 상태를 바꾸지 않는다 | Canvas |
 | `ui/` | DOM 패널. 유저 입력을 콜백으로 올린다 | DOM |
 | `save/` | localStorage 저장·마이그레이션, IndexedDB 폴더 핸들 | Storage |
 | `loop.ts`·`pip.ts`·`main.ts` | 루프 구동, PiP 창 전환, 조립 | 전부 |
+
+### 의존 방향
+
+```
+main ─▶ env, save, ui, render, loop, pip
+loop ─▶ sim, render          ui ─▶ sim (액션 함수), scan
+scan ─▶ env                  save ─▶ sim (타입만)
+sim  ─▶ (없음)
+```
+
+`sim/`은 아무것도 import하지 않는다(자기 안의 모듈만). UI는 상태를 직접 고치지 않고 `sim/`의 액션 함수(`equip(state, itemId)` 등)를 부른다. 상태 소유자는 `main.ts`가 만든 `GameState` 객체 하나다.
+
+### 초기화 순서 (`main.ts`)
+
+1. `env` 평가 (import 시점)
+2. `loadSave()` → 있으면 복원, 없거나 실패하면 `newGame(seed)` ([저장 데이터](#저장-데이터))
+3. `#app` 구성: 캔버스 + DOM 패널 생성, UI 콜백을 `sim/` 액션에 연결
+4. `startLoop(state)` ([게임 루프](#게임-루프))
+5. `visibilitychange`·`pagehide`에 저장 등록
+
+폴더 핸들(IndexedDB)은 기동 때 읽지 않는다 — 유저가 재스캔을 누를 때 해당 던전 것만 연다.
 
 ### 난수
 
@@ -199,7 +220,7 @@ tier(x) = clamp(1 + floor(log10(x + 1) * SCALE), 1, TIER_MAX)
   version: 1,
   rng: number,              // 게임 RNG 상태
   wave: number,
-  adventurer: { level, hp, stats },
+  adventurer: { hp, stats },   // 레벨 없음 — 성장은 장비로만
   equipment: { [slot]: Item },
   inventory: Item[],
   dungeons: {

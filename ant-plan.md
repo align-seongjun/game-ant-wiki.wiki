@@ -12,7 +12,7 @@
 | 2 | [폴더 던전](ant-plan-phase-2) | 폴더를 승인하면 메타데이터로 던전이 생성되고 입장할 수 있는 상태 |
 | 3 | [절차적 드랍·장비](ant-plan-phase-3) | Tier·확장자 구성비로 아이템을 롤하고 장착해 전투에 반영 |
 | 4 | [위젯·저장](ant-plan-phase-4) | PiP 위젯, 안 보이면 일시정지, 로컬 저장·복원 |
-| 5 | [배포](ant-plan-phase-5) | 공개 URL에 배포하고 첫 릴리스 문서(patch-notes·QA)를 남김 |
+| 5 | [배포](ant-plan-phase-5) | 정식판(GitHub Pages)과 itch.io 데모를 공개하고 첫 릴리스 문서(patch-notes·QA)를 남김 |
 
 ## 주요 기술 리스크
 
@@ -44,13 +44,15 @@ game-ant-web/
       dungeon.ts          FolderMeta + 시드 → 던전
       sample-dungeons.ts  샘플 던전 FolderMeta 상수 3개
       loot.ts             희귀도·베이스 타입·affix 롤
+      equip.ts            장착·해제, 최종 스탯
     scan/
       scan.ts             showDirectoryPicker / webkitdirectory 분기 → FolderMeta
       tier.ts             Tier·활성 판정
       signature.ts        FNV-1a 시그니처
     render/
       field.ts            전투 필드 Canvas 2D
-    ui/                   DOM 패널 (인벤토리, 장비, 던전 목록, 안내, PiP 버튼)
+    ui/                   DOM 패널 — inventory, equipment, dungeons, privacy-notice,
+                          drop-toast, full-version-banner, PiP 버튼
     save/
       save.ts             localStorage 저장·마이그레이션
       handles.ts          IndexedDB 폴더 핸들
