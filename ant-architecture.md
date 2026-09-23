@@ -43,7 +43,7 @@
 
 ## 배포
 
-> 결정: [ADR-002](ant-adr-002-deploy-repo)
+> 결정: [ADR-002](ant-adr-002-deploy-repo) · [ADR-003](ant-adr-003-itch-intro-page)
 
 GitHub 무료 요금제는 private 레포에서 Pages를 쓸 수 없다. 코드와 공개 사이트를 레포 두 개로 나눈다.
 
@@ -53,6 +53,8 @@ GitHub 무료 요금제는 private 레포에서 Pages를 쓸 수 없다. 코드�
 | `game-ant` | public | 빌드 결과물(`dist/`)만. `gh-pages` 브랜치에서 Pages 서빙 |
 
 공개 URL: `https://align-seongjun.github.io/game-ant/`
+
+**itch.io는 소개 페이지만 둔다** — 빌드를 올리지 않고 위 URL로 가는 플레이 링크만 담는다. itch.io의 iframe 안에서는 Document PiP와 `showDirectoryPicker`가 막히기 때문이다. 게임은 항상 최상위 창에서 돈다는 전제로 아래 절들을 쓴다.
 
 ### 파이프라인
 

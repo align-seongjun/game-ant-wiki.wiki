@@ -28,3 +28,4 @@
 | 시그니처 | 폴더 안 모든 파일의 `상대경로|크기|수정일`로 만든 32bit 해시. 변경 감지와 던전 시드로 쓴다 ([아키텍처](ant-architecture#시그니처)) |
 | `FolderMeta` | 폴더 스캔 결과. 파일 수·크기 합·확장자별 개수 등 집계값만 담고 경로는 담지 않는다 |
 | 배포 레포 | 빌드 결과물만 담는 public 레포 `game-ant`. private 코드 레포 대신 GitHub Pages를 서빙한다 ([ADR-002](ant-adr-002-deploy-repo)) |
+| itch.io 소개 페이지 | 게임 설명과 플레이 링크만 담은 itch.io 페이지. 빌드는 올리지 않는다 ([ADR-003](ant-adr-003-itch-intro-page)) |

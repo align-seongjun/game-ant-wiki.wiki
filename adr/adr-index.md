@@ -6,3 +6,4 @@
 |---|------|------|------|
 | [001](ant-adr-001-tech-stack) | Vite + TypeScript, 전투는 Canvas 2D·메뉴는 DOM | Accepted | 2026-09-23 |
 | [002](ant-adr-002-deploy-repo) | private 코드 레포 + public 배포 레포로 GitHub Pages 배포 | Accepted | 2026-09-23 |
+| [003](ant-adr-003-itch-intro-page) | itch.io는 소개 페이지로만, 게임은 GitHub Pages에서 서빙 | Accepted | 2026-09-23 |
