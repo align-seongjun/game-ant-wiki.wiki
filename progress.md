@@ -8,10 +8,11 @@
 
 ## 현재 상태
 
-_2026-09-23 22:56 기준_
+_2026-09-23 23:39 기준_
 
 - **Phase 1** — 완료 ([PR #28](https://github.com/align-seongjun/game-ant-web/pull/28) 병합 5380620), 사용자 확인 완료. [계획](ant-plan-phase-1)
-- **다음**: Phase 2 착수 — [계획](ant-plan-phase-2), 이슈 #7~#12
+- **Phase 2** — 진행 중 (브랜치 `feature/phase-2-folder-dungeon`). 2-1 Tier·시그니처 완료 (#7). [계획](ant-plan-phase-2)
+- **다음**: 2-2 폴더 스캔과 `env.ts` (#8) — 실제 폴더로 Tier 경계 실측 포함
 
 ---
 
@@ -64,3 +65,5 @@ _2026-09-23 22:56 기준_
 | 2026-09-23 22:56 | Phase 0·1 사용자 확인 완료 | — |
 | 2026-09-23 21:54 | Phase 0 1~3: CLAUDE.md, game-ant-web 스캐폴드, GitHub 연동(레포 3·마일스톤 5·이슈 #1~#26·보드 #5) | game-ant-web a9f403a |
 | 2026-09-23 22:13 | Phase 0 완료: 배포 파이프라인 (PR #27), https://github.seongjun.me/game-ant/ 배포 확인 | game-ant-web 5128462 |
+| 2026-09-23 23:10 | 그래픽 에셋은 Phase 4-6 CC0 스킨으로 미룸 (잘라낼 수 있음) | [Phase 4](ant-plan-phase-4) · 8bfe394 · game-ant-web#29 |
+| 2026-09-23 23:39 | 2-1 Tier·시그니처 구현 (AgentDesk 파이프라인) | game-ant-web e2199ed · #7 |
