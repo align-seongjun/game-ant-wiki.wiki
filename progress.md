@@ -8,10 +8,10 @@
 
 ## 현재 상태
 
-_2026-09-23 21:34 기준_
+_2026-09-23 21:54 기준_
 
-- **Phase 0** — 시작 전. [계획](ant-plan-phase-0)
-- **다음**: 아키텍처·Phase 계획 사용자 검토 → Phase 0 착수 (CLAUDE.md → 코드 스캐폴드 → GitHub 연동)
+- **Phase 0** — 진행 중 (1~3 완료, 4 배포 파이프라인 남음). [계획](ant-plan-phase-0)
+- **다음**: Phase 0-4 배포 파이프라인 (`chore/deploy-pipeline` PR)
 
 ---
 
@@ -58,3 +58,4 @@ _2026-09-23 21:34 기준_
 | 2026-09-23 21:24 | itch.io는 소개 페이지로 결정 (게임은 GitHub Pages) | [ADR-003](ant-adr-003-itch-intro-page) |
 | 2026-09-23 21:28 | itch.io 데모로 변경: 같은 빌드 iframe 축소 모드 + 샘플 던전 | [ADR-004](ant-adr-004-itch-demo-same-build) |
 | 2026-09-23 21:34 | Phase 0~5 작업 항목·완료 기준·착수 전 결정 기본안 작성 | [plan](ant-plan) |
+| 2026-09-23 21:54 | Phase 0 1~3: CLAUDE.md, game-ant-web 스캐폴드, GitHub 연동(레포 3·마일스톤 5·이슈 #1~#26·보드 #5) | game-ant-web a9f403a |
