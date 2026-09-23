@@ -8,10 +8,11 @@
 
 ## 현재 상태
 
-_2026-09-23 22:13 기준_
+_2026-09-23 22:36 기준_
 
 - **Phase 0** — 완료, 사용자 확인 대기. [계획](ant-plan-phase-0)
-- **다음**: Phase 1 착수 — [계획](ant-plan-phase-1), 이슈 #1~#6
+- **Phase 1** — 이슈 #1~#6 구현 커밋 완료 (`feature/phase-1-field-hunt` d8257c5), QA 진행 중. [계획](ant-plan-phase-1)
+- **다음**: QA 통과 → 밸런스 조정 수치 요구사항 반영 → PR
 
 ---
 
@@ -58,5 +59,6 @@ _2026-09-23 22:13 기준_
 | 2026-09-23 21:24 | itch.io는 소개 페이지로 결정 (게임은 GitHub Pages) | [ADR-003](ant-adr-003-itch-intro-page) |
 | 2026-09-23 21:28 | itch.io 데모로 변경: 같은 빌드 iframe 축소 모드 + 샘플 던전 | [ADR-004](ant-adr-004-itch-demo-same-build) |
 | 2026-09-23 21:34 | Phase 0~5 작업 항목·완료 기준·착수 전 결정 기본안 작성 | [plan](ant-plan) |
+| 2026-09-23 22:36 | Phase 1 #1~#6 구현 커밋 (RNG·전투·웨이브·루프·인벤토리·골든 패스) | game-ant-web 973f112..d8257c5 |
 | 2026-09-23 21:54 | Phase 0 1~3: CLAUDE.md, game-ant-web 스캐폴드, GitHub 연동(레포 3·마일스톤 5·이슈 #1~#26·보드 #5) | game-ant-web a9f403a |
 | 2026-09-23 22:13 | Phase 0 완료: 배포 파이프라인 (PR #27), https://github.seongjun.me/game-ant/ 배포 확인 | game-ant-web 5128462 |
