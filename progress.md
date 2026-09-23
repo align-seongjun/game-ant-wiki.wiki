@@ -8,7 +8,7 @@
 
 ## 현재 상태
 
-_2026-09-23 21:24 기준_
+_2026-09-23 21:28 기준_
 
 - **Phase 0** — 시작 전. [계획](ant-plan-phase-0)
 - **다음**: 아키텍처 사용자 검토 → Phase 0~5 작업 항목·완료 기준 작성
@@ -56,3 +56,4 @@ _2026-09-23 21:24 기준_
 | 2026-09-23 19:40 | 같은 구조를 전역 템플릿·스캐폴드에 반영 | agent-rules 63b407e |
 | 2026-09-23 21:06 | 아키텍처·기술 스택/배포 ADR·테스트 전략 작성, 검토 대기 | [architecture](ant-architecture) · [ADR](adr-index) |
 | 2026-09-23 21:24 | itch.io는 소개 페이지로 결정 (게임은 GitHub Pages) | [ADR-003](ant-adr-003-itch-intro-page) |
+| 2026-09-23 21:28 | itch.io 데모로 변경: 같은 빌드 iframe 축소 모드 + 샘플 던전 | [ADR-004](ant-adr-004-itch-demo-same-build) |
