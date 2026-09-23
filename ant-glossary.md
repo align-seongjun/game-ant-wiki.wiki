@@ -25,3 +25,6 @@
 | Document PiP | Document Picture-in-Picture API. 항상 위에 떠 있는 창에 임의의 HTML을 띄운다. Chrome 116+ |
 | File System Access API | `showDirectoryPicker`로 폴더 핸들을 얻는 브라우저 API. Chromium 계열만 지원 |
 | 폴더 핸들 | `FileSystemDirectoryHandle`. IndexedDB에 저장하면 재접속 후 다시 쓸 수 있다 |
+| 시그니처 | 폴더 안 모든 파일의 `상대경로|크기|수정일`로 만든 32bit 해시. 변경 감지와 던전 시드로 쓴다 ([아키텍처](ant-architecture#시그니처)) |
+| `FolderMeta` | 폴더 스캔 결과. 파일 수·크기 합·확장자별 개수 등 집계값만 담고 경로는 담지 않는다 |
+| 배포 레포 | 빌드 결과물만 담는 public 레포 `game-ant`. private 코드 레포 대신 GitHub Pages를 서빙한다 ([ADR-002](ant-adr-002-deploy-repo)) |

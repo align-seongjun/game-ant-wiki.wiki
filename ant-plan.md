@@ -23,4 +23,33 @@
 
 ## 패키지·디렉토리 구조
 
-> TODO: [기술 스택](ant-architecture#기술-스택) 확정 후 작성
+모듈 역할은 [아키텍처 — 모듈 경계](ant-architecture#모듈-경계). 테스트는 대상 파일 옆 `*.test.ts`.
+
+```
+game-ant-web/
+  index.html
+  vite.config.ts          base: '/game-ant/'
+  .github/workflows/
+    deploy.yml            test → build → game-ant 레포 gh-pages로 push
+  src/
+    main.ts               조립, 저장 복원, 루프 시작
+    loop.ts               고정 간격 루프, rAF 대상 전환, 가시성 처리
+    pip.ts                PiP 창 열기·닫기, #app 이동
+    sim/                  DOM 없는 순수 로직
+      state.ts            GameState 타입, 새 게임
+      rng.ts              mulberry32
+      combat.ts           자동 전투 한 틱
+      field.ts            웨이브·스탯 스케일링
+      dungeon.ts          FolderMeta + 시드 → 던전
+      loot.ts             희귀도·베이스 타입·affix 롤
+    scan/
+      scan.ts             showDirectoryPicker / webkitdirectory 분기 → FolderMeta
+      tier.ts             Tier·활성 판정
+      signature.ts        FNV-1a 시그니처
+    render/
+      field.ts            전투 필드 Canvas 2D
+    ui/                   DOM 패널 (인벤토리, 장비, 던전 목록, 안내, PiP 버튼)
+    save/
+      save.ts             localStorage 저장·마이그레이션
+      handles.ts          IndexedDB 폴더 핸들
+```

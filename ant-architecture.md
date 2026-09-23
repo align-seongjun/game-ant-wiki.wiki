@@ -3,28 +3,195 @@
 > 최초 작성일: 2026-09-23
 > **참조 문서** — 지금 Phase 계획의 "이 Phase에서 볼 문서"가 가리키는 절만 연다. 결정 이유는 [ADR](adr-index).
 
-**목차**: [기술 스택](#기술-스택) · [게임 루프](#게임-루프) · [폴더 스캔과 Tier 정규화](#폴더-스캔과-tier-정규화) · [저장 데이터](#저장-데이터)
+**목차**: [기술 스택](#기술-스택) · [배포](#배포) · [화면과 PiP 위젯](#화면과-pip-위젯) · [게임 루프](#게임-루프) · [폴더 스캔과 Tier 정규화](#폴더-스캔과-tier-정규화) · [저장 데이터](#저장-데이터)
 
 ---
 
 ## 기술 스택
 
-> TODO: 렌더링 방식·빌드 도구·배포처
+> 결정: [ADR-001](ant-adr-001-tech-stack)
+
+| 항목 | 선택 |
+|---|---|
+| 언어 | TypeScript |
+| 빌드 | Vite |
+| 테스트 | Vitest (DOM UI는 파일 단위 `// @vitest-environment jsdom`) |
+| 렌더링 | 전투 필드 = Canvas 2D, 메뉴(인벤토리·장비·던전 목록) = DOM |
+| 런타임 의존성 | 없음. 난수·IndexedDB 래퍼도 직접 작성 |
+
+디렉토리 구조는 [개발 계획](ant-plan#패키지디렉토리-구조).
+
+### 모듈 경계
+
+| 모듈 | 역할 | DOM·브라우저 API |
+|---|---|---|
+| `sim/` | 전투·웨이브·던전 생성·드랍 롤·난수. 상태를 받아 다음 상태를 만든다 | 쓰지 않는다 — Node에서 테스트 가능해야 한다 |
+| `scan/` | 폴더 → `FolderMeta`(집계값) 변환, Tier·시그니처 계산 | 폴더 API는 `scan.ts`에만 |
+| `render/` | `GameState`를 읽어 캔버스에 그린다. 상태를 바꾸지 않는다 | Canvas |
+| `ui/` | DOM 패널. 유저 입력을 콜백으로 올린다 | DOM |
+| `save/` | localStorage 저장·마이그레이션, IndexedDB 폴더 핸들 | Storage |
+| `loop.ts`·`pip.ts`·`main.ts` | 루프 구동, PiP 창 전환, 조립 | 전부 |
+
+### 난수
+
+`sim/rng.ts`에 시드를 받는 PRNG(mulberry32) 하나를 둔다. `Math.random`은 쓰지 않는다 — 같은 폴더가 같은 던전을 만들어야 하고([FR-FD-004](ant-requirements#fr-fd-004-매핑-규칙)), 테스트가 결정적이어야 한다.
+
+- 필드 드랍·전투: 게임 전체 RNG 하나. 상태(32bit 정수)를 저장 데이터에 포함한다.
+- 던전 생성: 폴더 [시그니처](#시그니처)를 시드로 새 RNG를 만든다.
+
+---
+
+## 배포
+
+> 결정: [ADR-002](ant-adr-002-deploy-repo)
+
+GitHub 무료 요금제는 private 레포에서 Pages를 쓸 수 없다. 코드와 공개 사이트를 레포 두 개로 나눈다.
+
+| 레포 | 공개 | 내용 |
+|---|---|---|
+| `game-ant-web` | private | 소스 코드. 이슈·PR·Actions가 여기서 돈다 |
+| `game-ant` | public | 빌드 결과물(`dist/`)만. `gh-pages` 브랜치에서 Pages 서빙 |
+
+공개 URL: `https://align-seongjun.github.io/game-ant/`
+
+### 파이프라인
+
+`game-ant-web`의 `main`에 push되면 `.github/workflows/deploy.yml`이:
+
+1. `npm ci` → `npm test` → `npm run build`
+2. `peaceiris/actions-gh-pages`의 `external_repository: align-seongjun/game-ant`로 `dist/`를 `game-ant`의 `gh-pages`에 push
+
+- 인증: SSH deploy key. 공개키는 `game-ant`에 **쓰기 권한** deploy key로, 비밀키는 `game-ant-web`의 Actions secret `DEPLOY_KEY`로 등록한다. 개인 토큰(PAT)은 쓰지 않는다 — 한 레포에만 권한이 걸리게.
+- Vite `base: '/game-ant/'` — 프로젝트 Pages는 하위 경로에서 서빙된다.
+- 공개 레포에 올라가는 것은 번들된 JS뿐이다. 소스맵은 만들지 않는다(`build.sourcemap: false`, Vite 기본값).
+
+---
+
+## 화면과 PiP 위젯
+
+화면 전체를 루트 요소 하나(`#app`)에 담는다. 그 안에 캔버스(전투 필드)와 DOM 패널이 있다.
+
+### PiP 전환 ([FR-WG-001](ant-requirements#fr-wg-001-pip-위젯))
+
+1. `documentPictureInPicture.requestWindow({ width, height })` — 유저 클릭 핸들러 안에서만 호출 가능
+2. 원래 문서의 `<style>`·`<link rel=stylesheet>`를 PiP 문서 `<head>`에 복제
+3. `pipWindow.document.body.append(#app)` — 요소를 **옮긴다**. 캔버스 컨텍스트와 이벤트 리스너가 그대로 유지된다
+4. PiP 창의 `pagehide`에서 `#app`을 원래 문서로 되돌린다
+
+미지원 브라우저(`!('documentPictureInPicture' in window)`)는 PiP 버튼을 렌더링하지 않는다([FR-WG-003](ant-requirements#fr-wg-003-pip-미지원-브라우저)).
+
+위젯 크기·레이아웃은 요구사항 미결 — Phase 4 착수 전 목업으로 정한다.
 
 ---
 
 ## 게임 루프
 
-> TODO: 루프 구동, `visibilitychange` 일시정지·재개 ([요구사항](ant-requirements#위젯과-진행-규칙))
+`loop.ts`. 시뮬레이션은 고정 간격, 렌더링은 프레임마다.
+
+```
+TICK_MS = 100
+frame(now):
+  acc += min(now - last, 1000)   // 한 프레임 최대 1초분만 따라잡는다
+  last = now
+  while acc >= TICK_MS: sim.step(state); acc -= TICK_MS
+  render(state)
+  schedule(frame)
+```
+
+### 어느 창의 rAF로 도는가
+
+`requestAnimationFrame`은 문서마다 따로 돈다. 원래 탭이 숨으면 그 탭의 rAF는 멈추므로, **PiP 창이 열려 있으면 `pipWindow.requestAnimationFrame`으로, 아니면 `window.requestAnimationFrame`으로** 다음 프레임을 예약한다. 전환 시점(PiP 열림·닫힘)에 예약 대상을 바꾼다. `setInterval`·`setTimeout`은 쓰지 않는다.
+
+### 일시정지·재개 ([FR-WG-002](ant-requirements#fr-wg-002-안-보이면-일시정지))
+
+- 진행 조건: `PiP 창이 열려 있음 || document.visibilityState === 'visible'`
+- 조건이 거짓이 되면 rAF가 알아서 멈춘다(숨은 문서는 rAF를 호출하지 않는다). 별도 정지 코드는 필요 없다.
+- `visibilitychange`로 다시 보이게 되면 `last = performance.now()`로 초기화해 **멈춘 시간을 버린다**. 위 `min(…, 1000)`은 초기화가 빠진 경우의 안전망이다.
+- 숨을 때 한 번 저장한다([저장 데이터](#저장-데이터)).
 
 ---
 
 ## 폴더 스캔과 Tier 정규화
 
-> TODO: `showDirectoryPicker` / `webkitdirectory` 분기, 메타데이터 수집, Tier 계산, 변경 감지 값 ([요구사항](ant-requirements#폴더-인스턴스-던전))
+`scan/`. 결과는 파일 경로가 아니라 **집계값**(`FolderMeta`)이다 — 경로·파일명은 저장하지 않는다.
+
+### 분기
+
+| 조건 | 방법 | 핸들 저장 | 재스캔 |
+|---|---|---|---|
+| `'showDirectoryPicker' in window` | `showDirectoryPicker({ mode: 'read' })` → `entries()` 재귀 순회 | 가능 ([FR-SV-002](ant-requirements#fr-sv-002-승인한-폴더-기억)) | 버튼 한 번 |
+| 그 외 | `<input type="file" webkitdirectory>` → `FileList`의 `webkitRelativePath` | 불가 | 폴더를 다시 골라야 함 |
+
+- 파일 메타데이터는 `handle.getFile()`이 돌려주는 `File`의 `name`·`size`·`lastModified`만 읽는다. `text()`·`arrayBuffer()`·`stream()`·`slice()`는 호출하지 않는다([FR-PV-002](ant-requirements#fr-pv-002-내용-미열람)) — [개발 가이드라인](ant-development-guidelines#테스트-전략)의 정적 검사로 막는다.
+- 순회 상한: 파일 50,000개. 넘으면 거기서 멈추고 그때까지의 값으로 계산한다(Tier 최대값에 이미 도달하므로 결과는 같다). 순회는 `await`마다 양보하므로 UI가 멈추지 않는다.
+
+### `FolderMeta`
+
+| 필드 | 값 | 던전 매핑 ([FR-FD-004](ant-requirements#fr-fd-004-매핑-규칙)) |
+|---|---|---|
+| `subdirCount` | 하위 폴더 수(재귀) | 구역·방 수 |
+| `fileCount` | 파일 수(재귀) | 몬스터 수 |
+| `totalBytes` | 크기 합 | 몬스터 강함·보스 |
+| `extCounts` | `{ 확장자: 개수 }` | 몬스터·아이템 타입 |
+| `newestModified` | 가장 최근 `lastModified` | 활성 던전 |
+| `maxDepth` | 최대 깊이 | 던전 레벨 |
+| `signature` | 아래 | 변경 감지·던전 시드 |
+
+### Tier
+
+속성마다 따로 계산한다.
+
+```
+tier(x) = clamp(1 + floor(log10(x + 1) * SCALE), 1, TIER_MAX)
+```
+
+`TIER_MAX = 5`로 시작한다. `SCALE`과 속성별 경계값은 요구사항 미결 — 실제 폴더 몇 개로 분포를 재서 Phase 2에서 정한다. 빈 폴더(x=0)는 Tier 1이다.
+
+활성 던전: `now - newestModified < 7일`.
+
+### 시그니처
+
+모든 파일의 `상대경로|size|lastModified`를 정렬해 이어 붙이고 32bit 해시(FNV-1a)를 낸다.
+
+- 같은 폴더 → 같은 시그니처 → 같은 시드 → 같은 던전 (FR-FD-004 결정성)
+- 파일 추가·삭제·수정 → 시그니처가 바뀜 → 리롤 ([FR-FD-005](ant-requirements#fr-fd-005-내용-변경-시-리롤))
+- 브라우저는 폴더 자체의 수정일을 주지 않으므로 이 값이 변경 감지의 유일한 기준이다.
+- 상대경로는 해시 입력으로만 쓰고 저장하지 않는다.
 
 ---
 
 ## 저장 데이터
 
-> TODO: 저장 스키마, IndexedDB 폴더 핸들 ([요구사항](ant-requirements#저장))
+`save/`. 서버 없음.
+
+### 게임 상태 — localStorage
+
+키 `ant.save`, 값은 JSON 하나.
+
+```ts
+{
+  version: 1,
+  rng: number,              // 게임 RNG 상태
+  wave: number,
+  adventurer: { level, hp, stats },
+  equipment: { [slot]: Item },
+  inventory: Item[],
+  dungeons: {
+    id: string,             // 등록 순 고유값
+    name: string,           // 폴더 이름 (최상위만)
+    meta: FolderMeta,       // 집계값만, 경로 없음
+    hasHandle: boolean
+  }[]
+}
+```
+
+- 저장 시점: 시뮬레이션 10초마다 + 문서가 숨을 때(`visibilitychange` → hidden) + `pagehide`.
+- 버전: 로드 시 `version`이 현재보다 낮으면 `migrations[v]`를 차례로 적용한다. 높거나 파싱 실패면 새 게임으로 시작하고 원본을 `ant.save.bak`에 남긴다(데이터를 조용히 버리지 않는다).
+
+### 폴더 핸들 — IndexedDB
+
+localStorage는 `FileSystemDirectoryHandle`을 담을 수 없다.
+
+- DB `ant`, 스토어 `handles`, 키 = 던전 `id`, 값 = 핸들. IndexedDB API를 직접 쓰는 30줄 안쪽 래퍼(`save/handles.ts`).
+- 재접속 후 재스캔: `handle.queryPermission({ mode: 'read' })`가 `'granted'`면 바로 순회, `'prompt'`면 유저 클릭 안에서 `requestPermission`을 부른다(브라우저가 제스처를 요구한다).
+- `webkitdirectory`로 등록한 던전은 `hasHandle: false` — 목록과 마지막 `meta`는 남고, 재스캔할 때만 폴더를 다시 고른다.
