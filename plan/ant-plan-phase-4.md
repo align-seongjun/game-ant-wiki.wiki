@@ -27,6 +27,7 @@
 3. **PiP 위젯** — `src/pip.ts`(열기, 스타일 복제, `#app` 이동, `pagehide` 복귀) + `loop.ts` rAF 대상 전환 + PiP 버튼(`env.pip`일 때만) + jsdom 테스트: `env.pip`가 거짓이면 버튼 없음 (FR-WG-001, FR-WG-003)
 4. **폴더 기억** — `src/save/handles.ts`(IndexedDB 래퍼) + 재스캔 권한 흐름(`queryPermission` → 클릭 안에서 `requestPermission`) (FR-SV-002). 잘라낼 수 있는 항목
 5. **위젯 레이아웃** — 착수 전 결정의 크기로 CSS 정리. PiP 창과 탭 모드에서 같은 레이아웃
+6. **픽셀 스킨** — CC0 스프라이트 시트 하나(예: Kenney 1-bit)를 `src/render/`에서 `drawImage`로 모험가·몬스터·보스에 입힌다. 이미지 로드 실패 시 기존 사각형으로 그린다. 크기는 5의 위젯 크기 기준. 라이선스 표기는 README. 잘라낼 수 있는 항목
 
 ## 완료 기준
 
