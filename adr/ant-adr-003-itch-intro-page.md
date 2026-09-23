@@ -2,7 +2,7 @@
 
 > 최초 작성일: 2026-09-23
 
-- **상태**: Accepted
+- **상태**: Superseded ([ADR-004](ant-adr-004-itch-demo-same-build))
 - **일자**: 2026-09-23
 
 ## 맥락

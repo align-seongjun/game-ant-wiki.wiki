@@ -8,7 +8,7 @@
 
 작업 전에 아래만 연다. 여기 없는 문서는 필요할 때만.
 
-- [폴더 인스턴스 던전](ant-requirements#폴더-인스턴스-던전) FR-FD-001~005
+- [폴더 인스턴스 던전](ant-requirements#폴더-인스턴스-던전) FR-FD-001~006
 - [프라이버시와 권한](ant-requirements#프라이버시와-권한) FR-PV-001~004
 - [폴더 스캔과 Tier 정규화](ant-architecture#폴더-스캔과-tier-정규화)
 

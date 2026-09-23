@@ -43,18 +43,19 @@
 
 ## 배포
 
-> 결정: [ADR-002](ant-adr-002-deploy-repo) · [ADR-003](ant-adr-003-itch-intro-page)
+> 결정: [ADR-002](ant-adr-002-deploy-repo) · [ADR-004](ant-adr-004-itch-demo-same-build)
 
-GitHub 무료 요금제는 private 레포에서 Pages를 쓸 수 없다. 코드와 공개 사이트를 레포 두 개로 나눈다.
+**같은 빌드를 두 곳에 올린다** — 정식판은 GitHub Pages, 데모는 itch.io. GitHub 무료 요금제는 private 레포에서 Pages를 쓸 수 없어서 코드와 공개 사이트를 레포 두 개로 나눈다.
 
 | 레포 | 공개 | 내용 |
 |---|---|---|
 | `game-ant-web` | private | 소스 코드. 이슈·PR·Actions가 여기서 돈다 |
 | `game-ant` | public | 빌드 결과물(`dist/`)만. `gh-pages` 브랜치에서 Pages 서빙 |
 
-공개 URL: `https://align-seongjun.github.io/game-ant/`
-
-**itch.io는 소개 페이지만 둔다** — 빌드를 올리지 않고 위 URL로 가는 플레이 링크만 담는다. itch.io의 iframe 안에서는 Document PiP와 `showDirectoryPicker`가 막히기 때문이다. 게임은 항상 최상위 창에서 돈다는 전제로 아래 절들을 쓴다.
+| 배포처 | URL | 창 |
+|---|---|---|
+| 정식판 (GitHub Pages) | `https://align-seongjun.github.io/game-ant/` | 최상위 창 — 모든 기능 |
+| 데모 (itch.io) | `https://align-seongjun.itch.io/game-ant` | itch.io 페이지 안 iframe — [축소 모드](#iframe-축소-모드) |
 
 ### 파이프라인
 
@@ -62,9 +63,11 @@ GitHub 무료 요금제는 private 레포에서 Pages를 쓸 수 없다. 코드�
 
 1. `npm ci` → `npm test` → `npm run build`
 2. `peaceiris/actions-gh-pages`의 `external_repository: align-seongjun/game-ant`로 `dist/`를 `game-ant`의 `gh-pages`에 push
+3. butler를 내려받아 `butler push dist align-seongjun/game-ant:html5` — Actions secret `BUTLER_API_KEY`
 
 - 인증: SSH deploy key. 공개키는 `game-ant`에 **쓰기 권한** deploy key로, 비밀키는 `game-ant-web`의 Actions secret `DEPLOY_KEY`로 등록한다. 개인 토큰(PAT)은 쓰지 않는다 — 한 레포에만 권한이 걸리게.
-- Vite `base: '/game-ant/'` — 프로젝트 Pages는 하위 경로에서 서빙된다.
+- Vite `base: './'` — 상대 경로로 빌드해 Pages 하위 경로와 itch.io 양쪽에서 같은 빌드가 돈다. 라우팅이 없는 단일 페이지라 가능하다.
+- itch.io 프로젝트는 사용자가 웹에서 1회 만든다(종류 HTML, "브라우저에서 플레이"). 임베드 크기는 위젯 레이아웃과 함께 Phase 4에서 정한다.
 - 공개 레포에 올라가는 것은 번들된 JS뿐이다. 소스맵은 만들지 않는다(`build.sourcemap: false`, Vite 기본값).
 
 ---
@@ -80,7 +83,24 @@ GitHub 무료 요금제는 private 레포에서 Pages를 쓸 수 없다. 코드�
 3. `pipWindow.document.body.append(#app)` — 요소를 **옮긴다**. 캔버스 컨텍스트와 이벤트 리스너가 그대로 유지된다
 4. PiP 창의 `pagehide`에서 `#app`을 원래 문서로 되돌린다
 
-미지원 브라우저(`!('documentPictureInPicture' in window)`)는 PiP 버튼을 렌더링하지 않는다([FR-WG-003](ant-requirements#fr-wg-003-pip-미지원-브라우저)).
+미지원 환경(`!env.pip` — 아래 [iframe 축소 모드](#iframe-축소-모드))에서는 PiP 버튼을 렌더링하지 않는다([FR-WG-003](ant-requirements#fr-wg-003-pip-미지원-브라우저)).
+
+### iframe 축소 모드
+
+> 결정: [ADR-004](ant-adr-004-itch-demo-same-build)
+
+itch.io는 게임을 출처가 다른 iframe에서 돌린다. 그 안에서는 Document PiP(`NotAllowedError`)와 `showDirectoryPicker`(`SecurityError`)가 막힌다. 기능 감지를 `env.ts` 한 곳에 모은다.
+
+```ts
+export const embedded = window.self !== window.top
+export const env = {
+  pip: !embedded && 'documentPictureInPicture' in window,
+  dirPicker: !embedded && 'showDirectoryPicker' in window,
+}
+```
+
+- 다른 모듈은 `'… in window'`를 직접 검사하지 않고 `env`만 본다 — iframe 조건을 빠뜨리면 버튼은 보이는데 누르면 예외가 난다.
+- `embedded`면 화면에 정식판 링크("PiP 위젯·폴더 기억은 정식판에서")를 보여준다.
 
 위젯 크기·레이아웃은 요구사항 미결 — Phase 4 착수 전 목업으로 정한다.
 
@@ -121,7 +141,7 @@ frame(now):
 
 | 조건 | 방법 | 핸들 저장 | 재스캔 |
 |---|---|---|---|
-| `'showDirectoryPicker' in window` | `showDirectoryPicker({ mode: 'read' })` → `entries()` 재귀 순회 | 가능 ([FR-SV-002](ant-requirements#fr-sv-002-승인한-폴더-기억)) | 버튼 한 번 |
+| `env.dirPicker` | `showDirectoryPicker({ mode: 'read' })` → `entries()` 재귀 순회 | 가능 ([FR-SV-002](ant-requirements#fr-sv-002-승인한-폴더-기억)) | 버튼 한 번 |
 | 그 외 | `<input type="file" webkitdirectory>` → `FileList`의 `webkitRelativePath` | 불가 | 폴더를 다시 골라야 함 |
 
 - 파일 메타데이터는 `handle.getFile()`이 돌려주는 `File`의 `name`·`size`·`lastModified`만 읽는다. `text()`·`arrayBuffer()`·`stream()`·`slice()`는 호출하지 않는다([FR-PV-002](ant-requirements#fr-pv-002-내용-미열람)) — [개발 가이드라인](ant-development-guidelines#테스트-전략)의 정적 검사로 막는다.
@@ -138,6 +158,10 @@ frame(now):
 | `newestModified` | 가장 최근 `lastModified` | 활성 던전 |
 | `maxDepth` | 최대 깊이 | 던전 레벨 |
 | `signature` | 아래 | 변경 감지·던전 시드 |
+
+### 샘플 던전 ([FR-FD-006](ant-requirements#fr-fd-006-샘플-던전))
+
+`sim/sample-dungeons.ts`에 `FolderMeta` 상수 3개(예: 문서·사진·다운로드 성격). 폴더 스캔 없이 같은 던전 생성 경로를 탄다. 저장하지 않는다 — 코드 상수라 항상 목록에 있다. 수치는 확장자 매핑·Tier 경계가 정해지는 Phase 2에서 정한다.
 
 ### Tier
 
@@ -168,7 +192,7 @@ tier(x) = clamp(1 + floor(log10(x + 1) * SCALE), 1, TIER_MAX)
 
 ### 게임 상태 — localStorage
 
-키 `ant.save`, 값은 JSON 하나.
+키 `game-ant:save`, 값은 JSON 하나. 접두어는 itch.io의 모든 게임이 같은 출처를 쓰기 때문이다([ADR-004](ant-adr-004-itch-demo-same-build)).
 
 ```ts
 {
@@ -188,12 +212,12 @@ tier(x) = clamp(1 + floor(log10(x + 1) * SCALE), 1, TIER_MAX)
 ```
 
 - 저장 시점: 시뮬레이션 10초마다 + 문서가 숨을 때(`visibilitychange` → hidden) + `pagehide`.
-- 버전: 로드 시 `version`이 현재보다 낮으면 `migrations[v]`를 차례로 적용한다. 높거나 파싱 실패면 새 게임으로 시작하고 원본을 `ant.save.bak`에 남긴다(데이터를 조용히 버리지 않는다).
+- 버전: 로드 시 `version`이 현재보다 낮으면 `migrations[v]`를 차례로 적용한다. 높거나 파싱 실패면 새 게임으로 시작하고 원본을 `game-ant:save.bak`에 남긴다(데이터를 조용히 버리지 않는다).
 
 ### 폴더 핸들 — IndexedDB
 
 localStorage는 `FileSystemDirectoryHandle`을 담을 수 없다.
 
-- DB `ant`, 스토어 `handles`, 키 = 던전 `id`, 값 = 핸들. IndexedDB API를 직접 쓰는 30줄 안쪽 래퍼(`save/handles.ts`).
+- DB `game-ant`, 스토어 `handles`, 키 = 던전 `id`, 값 = 핸들. IndexedDB API를 직접 쓰는 30줄 안쪽 래퍼(`save/handles.ts`).
 - 재접속 후 재스캔: `handle.queryPermission({ mode: 'read' })`가 `'granted'`면 바로 순회, `'prompt'`면 유저 클릭 안에서 `requestPermission`을 부른다(브라우저가 제스처를 요구한다).
 - `webkitdirectory`로 등록한 던전은 `hasHandle: false` — 목록과 마지막 `meta`는 남고, 재스캔할 때만 폴더를 다시 고른다.

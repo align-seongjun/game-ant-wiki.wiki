@@ -28,11 +28,12 @@
 ```
 game-ant-web/
   index.html
-  vite.config.ts          base: '/game-ant/'
+  vite.config.ts          base: './'
   .github/workflows/
-    deploy.yml            test → build → game-ant 레포 gh-pages로 push
+    deploy.yml            test → build → game-ant 레포 gh-pages push + itch.io butler push
   src/
     main.ts               조립, 저장 복원, 루프 시작
+    env.ts                iframe 감지, PiP·폴더 API 사용 가능 여부
     loop.ts               고정 간격 루프, rAF 대상 전환, 가시성 처리
     pip.ts                PiP 창 열기·닫기, #app 이동
     sim/                  DOM 없는 순수 로직
@@ -41,6 +42,7 @@ game-ant-web/
       combat.ts           자동 전투 한 틱
       field.ts            웨이브·스탯 스케일링
       dungeon.ts          FolderMeta + 시드 → 던전
+      sample-dungeons.ts  샘플 던전 FolderMeta 상수 3개
       loot.ts             희귀도·베이스 타입·affix 롤
     scan/
       scan.ts             showDirectoryPicker / webkitdirectory 분기 → FolderMeta
