@@ -8,11 +8,11 @@
 
 ## 현재 상태
 
-_2026-09-23 22:40 기준_
+_2026-09-23 22:46 기준_
 
 - **Phase 0** — 완료, 사용자 확인 대기. [계획](ant-plan-phase-0)
-- **Phase 1** — 구현·QA 통과, [PR #28](https://github.com/align-seongjun/game-ant-web/pull/28) 리뷰 대기 (`feature/phase-1-field-hunt` d8257c5). [계획](ant-plan-phase-1)
-- **다음**: PR #28 병합 확인 → Phase 1 완료 기록·마일스톤 닫기 → Phase 2 착수
+- **Phase 1** — 완료 ([PR #28](https://github.com/align-seongjun/game-ant-web/pull/28) 병합 5380620), 사용자 확인 대기. [계획](ant-plan-phase-1)
+- **다음**: Phase 2 착수 — [계획](ant-plan-phase-2), 이슈 #7~#12
 
 ---
 
@@ -21,7 +21,7 @@ _2026-09-23 22:40 기준_
 | 인지 | 대응 | 확인 | Phase | 계획 | 비고 |
 |------|------|------|-------|------|------|
 | [x] 2026-09-23 | [x] 5128462 2026-09-23 | [ ] | 0 — 프로젝트 셋업 | [계획](ant-plan-phase-0) | |
-| [x] 2026-09-23 | [ ] | [ ] | 1 — 필드 사냥 코어 루프 | [계획](ant-plan-phase-1) | |
+| [x] 2026-09-23 | [x] 5380620 2026-09-23 | [ ] | 1 — 필드 사냥 코어 루프 | [계획](ant-plan-phase-1) | |
 | [x] 2026-09-23 | [ ] | [ ] | 2 — 폴더 던전 | [계획](ant-plan-phase-2) | |
 | [x] 2026-09-23 | [ ] | [ ] | 3 — 절차적 드랍·장비 | [계획](ant-plan-phase-3) | |
 | [x] 2026-09-23 | [ ] | [ ] | 4 — 위젯·저장 | [계획](ant-plan-phase-4) | |
@@ -61,5 +61,6 @@ _2026-09-23 22:40 기준_
 | 2026-09-23 21:34 | Phase 0~5 작업 항목·완료 기준·착수 전 결정 기본안 작성 | [plan](ant-plan) |
 | 2026-09-23 22:36 | Phase 1 #1~#6 구현 커밋 (RNG·전투·웨이브·루프·인벤토리·골든 패스) | game-ant-web 973f112..d8257c5 |
 | 2026-09-23 22:40 | Phase 1 QA 통과(헤드리스 구동 포함), 스케일링·패배 규칙 확정, PR 오픈 | [FR-FH-002](ant-requirements#fr-fh-002-웨이브스탯-스케일링) · game-ant-web #28 |
+| 2026-09-23 22:46 | Phase 1 병합, 마일스톤 닫음 | game-ant-web #28 |
 | 2026-09-23 21:54 | Phase 0 1~3: CLAUDE.md, game-ant-web 스캐폴드, GitHub 연동(레포 3·마일스톤 5·이슈 #1~#26·보드 #5) | game-ant-web a9f403a |
 | 2026-09-23 22:13 | Phase 0 완료: 배포 파이프라인 (PR #27), https://github.seongjun.me/game-ant/ 배포 확인 | game-ant-web 5128462 |
